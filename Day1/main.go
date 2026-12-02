@@ -12,11 +12,14 @@ func main() {
 	dataLines := getData()
 
 	ids := countUniqueIds(dataLines)
-	topThree := findTopThree(ids)
+	topThree, bottomThree := findTopAndBottomThree(ids)
 	puzzleAnswer := getProductOfIDs(topThree)
+	puzzleAnswer2 := getProductOfIDs(bottomThree)
 
 	fmt.Println(topThree)
+	fmt.Println(bottomThree)
 	fmt.Println(puzzleAnswer)
+	fmt.Println(puzzleAnswer2)
 }
 
 // small loop to multiply 3 numbers together
@@ -31,7 +34,7 @@ func getProductOfIDs(topThree [3]string) int {
 
 // Given a map of numbers as strings paired with their counts,
 // find the top three most common strings.
-func findTopThree(ids map[string]int) [3]string {
+func findTopAndBottomThree(ids map[string]int) ([3]string, [3]string) {
 	type kv struct {
 		Key   string
 		Value int
@@ -51,7 +54,12 @@ func findTopThree(ids map[string]int) [3]string {
 		topThree[i] = pairs[i].Key
 	}
 
-	return topThree
+	var bottomThree [3]string
+	for i := range len(bottomThree) {
+		bottomThree[i] = pairs[len(pairs)-1-i].Key
+	}
+
+	return topThree, bottomThree
 }
 
 // Use map to limit to unique ids, loop through and count each time it comes up
