@@ -11,21 +11,15 @@ import (
 func main() {
 	dataLines := getData()
 
-	// count how many of each unique pair
-	ids := make(map[string]int)
-	for _, l := range dataLines {
-		ids[l]++
-	}
+	ids := countUniqueIds(dataLines)
+	topThree := findTopThree(ids)
+	puzzleAnswer := getProductOfIDs(topThree)
 
-	for id, count := range ids {
-		fmt.Println("id: ", id, "count: ", count)
-	}
-
-	fmt.Println(findTopThree(ids))
-	fmt.Println(getProductOfIDs(findTopThree(ids)))
+	fmt.Println(topThree)
+	fmt.Println(puzzleAnswer)
 }
 
-// Given an array of numbers return the product of all three.
+// small loop to multiply 3 numbers together
 func getProductOfIDs(topThree [3]string) int {
 	sum := 1
 	for _, v := range topThree {
@@ -58,6 +52,15 @@ func findTopThree(ids map[string]int) [3]string {
 	}
 
 	return topThree
+}
+
+// Use map to limit to unique ids, loop through and count each time it comes up
+func countUniqueIds(idLines []string) map[string]int {
+	ids := make(map[string]int)
+	for _, l := range idLines {
+		ids[l]++
+	}
+	return ids
 }
 
 // Get args from user for the file to open, or just use the default
