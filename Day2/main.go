@@ -27,11 +27,12 @@ func main() {
 	fmt.Println("test1:", executeInstructions(test1))
 	fmt.Println("test2:", executeInstructions(test2))
 	fmt.Println("test3:", executeInstructions(test3))
+
+	instructions, _ := os.ReadFile("puzzleinput.txt")
+	fmt.Println("puzzle:", executeInstructions(string(instructions)))
 }
 
 func executeInstructions(instructions string) int {
-	// TODO: change where this start is set to based on where the last instruction was
-
 	key := map[byte]int{
 		'r': 0,
 		'o': 1,
