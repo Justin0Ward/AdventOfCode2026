@@ -12,7 +12,7 @@ const (
 func main() {
 	fmt.Println(wayPat)
 
-	instructions := getInstructions()
+	instructions := getInstructions(os.Args)
 	solution := executeInstructions(instructions)
 
 	fmt.Println("instructions:", string(instructions))
@@ -76,10 +76,10 @@ func countMoves(pos int, target byte) int {
 	return count
 }
 
-func getInstructions() []byte {
+func getInstructions(args []string) []byte {
 	var filePath string = "testinput1"
-	if len(os.Args) > 1 {
-		filePath = os.Args[1]
+	if len(args) > 1 {
+		filePath = args[1]
 	}
 	instructions, err := os.ReadFile(filePath + ".txt")
 	if err != nil {
