@@ -45,6 +45,16 @@ func maximizeInstructions(instructions []byte) []byte {
 	return instructions
 }
 
+func executeInstructions(instructions []byte) int {
+	start := 0
+	totalCount := 0
+	for _, instruct := range instructions {
+		totalCount += countMoves(start, instruct)
+		start = instructToPosition(instruct)
+	}
+	return totalCount
+}
+
 func instructToPosition(b byte) int {
 	key := map[byte]int{
 		'r': 0,
@@ -55,16 +65,6 @@ func instructToPosition(b byte) int {
 		'v': 5,
 	}
 	return key[b]
-}
-
-func executeInstructions(instructions []byte) int {
-	start := 0
-	totalCount := 0
-	for _, instruct := range instructions {
-		totalCount += countMoves(start, instruct)
-		start = instructToPosition(instruct)
-	}
-	return totalCount
 }
 
 func countMoves(pos int, target byte) int {
@@ -83,7 +83,7 @@ func getInstructions(args []string) []byte {
 	}
 	instructions, err := os.ReadFile(filePath + ".txt")
 	if err != nil {
-		panic("file read error")
+		panic(err)
 	}
 	return instructions
 }
