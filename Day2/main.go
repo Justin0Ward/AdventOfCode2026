@@ -6,11 +6,11 @@ import (
 )
 
 const (
-	wayPat = "roygbv" // repeating waypoint pattern
+	pattern = " - roygbv - " // repeating waypoint pattern
 )
 
 func main() {
-	fmt.Println(wayPat)
+	fmt.Println(pattern)
 
 	instructions := getInstructions(os.Args)
 	solution := executeInstructions(instructions)
@@ -18,21 +18,61 @@ func main() {
 	fmt.Println("instructions:", string(instructions))
 	fmt.Println("solution:", solution)
 
-	testArray := []byte{5, 0, 5, 5, 0}
-	fmt.Println("test:", maximizeInstructions(testArray))
+	fmt.Println(" - tests - ")
+
+	fmt.Println("before:", string(instructions))
+	maximizeInstructions(instructions)
+	fmt.Println("after :", string(instructions))
+
+	solution = executeInstructions(instructions)
+
+	fmt.Println("solution:", solution)
+}
+
+func swapPos(sl []byte, pos, pos2 int) {
+	sl[pos], sl[pos2] = sl[pos2], sl[pos]
 }
 
 func maximizeInstructions(instructions []byte) []byte {
 	for pos, cur := range instructions {
-		s := pos + 1
-		for s < len(instructions)-1 && cur != instructions[s] {
-			s++
-		}
 		if pos+1 >= len(instructions) {
 			break
 		}
-		instructions[pos+1], instructions[s] = instructions[s], instructions[pos+1]
+
+		// make first instruction an 'r' no matter what (because that gets us the furthest)
+		if pos == 0 && cur != 'r' {
+			s := pos + 1
+			for s < len(instructions)-1 && instructions[s] != 'r' {
+				s++
+			}
+			if 'r' == instructions[s] {
+				swapPos(instructions, pos, s)
+			}
+		}
+
+		temp := cur
+		for i := range 5 {
+			found := false
+
+			s := pos + 1
+			for s < len(instructions)-1 && temp != instructions[s] {
+				s++
+			}
+			if temp == instructions[s] {
+				found = true
+			}
+
+			// if no more of the same character. look for the next longest.
+			if found {
+				swapPos(instructions, pos+1, s)
+				break
+			} else {
+				temp = nextMostDistant(cur, i)
+			}
+		}
 	}
+
+	return instructions
 
 	// continue down the slice until we land on another instance of what we are on.
 	// insert it to just in front of our position
@@ -41,8 +81,6 @@ func maximizeInstructions(instructions []byte) []byte {
 	// if there are no more that are what we are on, check the next most distant instruction.
 	// find the next furthest instruct by looking at the key.
 	// compare what is next distant with what the current pos is
-
-	return instructions
 }
 
 func executeInstructions(instructions []byte) int {
@@ -53,6 +91,19 @@ func executeInstructions(instructions []byte) int {
 		start = instructToPosition(instruct)
 	}
 	return totalCount
+}
+
+func nextMostDistant(b byte, try int) byte {
+	// find the furthest on the pattern from this byte.
+	key := [6]byte{
+		'r',
+		'o',
+		'y',
+		'g',
+		'b',
+		'v',
+	}
+	return key[(instructToPosition(b)+(5-try))%len(key)]
 }
 
 func instructToPosition(b byte) int {
@@ -69,7 +120,7 @@ func instructToPosition(b byte) int {
 
 func countMoves(pos int, target byte) int {
 	count := 0
-	for target != wayPat[pos%len(wayPat)] || count == 0 {
+	for target != pattern[pos%len(pattern)] || count == 0 {
 		pos++
 		count++
 	}
