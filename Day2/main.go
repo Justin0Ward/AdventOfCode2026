@@ -6,11 +6,11 @@ import (
 )
 
 const (
-	pattern = " - roygbv - " // repeating waypoint pattern
+	pattern = "roygbv" // repeating waypoint pattern
 )
 
 func main() {
-	fmt.Println(pattern)
+	fmt.Println(" - ", pattern, " - ")
 
 	instructions := getInstructions(os.Args)
 	solution := executeInstructions(instructions)
@@ -47,6 +47,8 @@ func maximizeInstructions(instructions []byte) []byte {
 			}
 			if 'r' == instructions[s] {
 				swapPos(instructions, pos, s)
+				pos = 0
+				cur = instructions[pos]
 			}
 		}
 
