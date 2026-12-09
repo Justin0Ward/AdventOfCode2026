@@ -51,6 +51,7 @@ func countSquares(t TreeMap) int {
 }
 
 func checkIfSquare(t TreeMap, startingTL Vector2) bool {
+	// top left and top right corners of square
 	tl := startingTL
 	tr := tl
 
@@ -74,21 +75,15 @@ func checkIfSquare(t TreeMap, startingTL Vector2) bool {
 	}
 
 	// bottom left and bottom right corners of square
+	sideLength := tl.x - tr.x
 	bl := tl
 	br := tr
 
-	for y := tl.y + 1; y < t.height; y++ {
-		bl.y = y
-		br.y = y
+	bl.y = tl.y + sideLength
+	br.y = tl.y + sideLength
 
-		if t.TreeAt(bl) && t.TreeAt(br) {
-			//check if the side lengths are the same, for it to be a square
-			if tl.x-tr.x == tl.y-bl.y {
-				return true
-			} else {
-				return false
-			}
-		}
+	if t.TreeAt(bl) && t.TreeAt(br) {
+		return true
 	}
 
 	return false
@@ -102,10 +97,11 @@ func (t *TreeMap) TreeAt(pos Vector2) bool {
 }
 
 func (t *TreeMap) SetTreeAt(pos Vector2, tree bool) {
+	p := pos.y*t.width + pos.x
 	if tree {
-		t.data[pos.y*t.width+pos.x] = '#'
+		t.data[p] = '#'
 	} else {
-		t.data[pos.y*t.width+pos.x] = '.'
+		t.data[p] = '.'
 	}
 }
 
