@@ -31,32 +31,39 @@ func main() {
 
 func countSquares(t TreeMap) int {
 	count := 0
+	tlCornersToCheck := []Vector2{}
 
 	// top left and top right corners of square
 	tl := Vector2{0, 0}
 
-	for x := range t.width {
-		for y := range t.height {
+	for x := 0; x < t.width-1; x++ {
+		for y := 0; y < t.height-1; y++ {
 			tl.x = x
 			tl.y = y
 			if t.TreeAt(tl) {
-				square := checkIfSquare(t, tl)
-				if square {
-					count++
-				}
+				tlCornersToCheck = append(tlCornersToCheck, tl)
 			}
+		}
+	}
+
+	for _, c := range tlCornersToCheck {
+		square, howMany := checkIfSquare(t, c)
+		if square {
+			count += howMany
 		}
 	}
 	return count
 }
 
-func checkIfSquare(t TreeMap, startingTL Vector2) bool {
+func checkIfSquare(t TreeMap, startingTL Vector2) (bool, int) {
 	// top left and top right corners of square
 	tl := startingTL
 	tr := tl
 
+	trCornersToCheck := []Vector2{}
+
 	if !t.TreeAt(tl) {
-		return false
+		return false, 0
 	}
 
 	// find top right corner tree
@@ -64,29 +71,32 @@ func checkIfSquare(t TreeMap, startingTL Vector2) bool {
 		for x := tl.x + 1; x < t.width; x++ {
 			tr.x = x
 			if t.TreeAt(tr) {
-				break
-			} else if x >= t.width {
-				return false
+				trCornersToCheck = append(trCornersToCheck, tr)
 			}
 		}
 	} else {
-		// no more room for there to be a square
-		return false
+		// row has no top right corner for a square
+		return false, 0
 	}
 
-	// bottom left and bottom right corners of square
-	sideLength := tl.x - tr.x
-	bl := tl
-	br := tr
+	count := 0
+	for _, trc := range trCornersToCheck {
+		// bottom left and bottom right corners of square
+		sideLength := trc.x - tl.x
+		bl := tl
+		br := trc
 
-	bl.y = tl.y + sideLength
-	br.y = tl.y + sideLength
+		bl.y = tl.y + sideLength
+		br.y = tl.y + sideLength
 
-	if t.TreeAt(bl) && t.TreeAt(br) {
-		return true
+		if t.TreeAt(bl) && t.TreeAt(br) {
+			count++
+		}
 	}
 
-	return false
+	// should this be defaulting to true? all the above checks should
+	// guard for non-squares, so should be fine?
+	return true, count
 }
 
 func (t *TreeMap) TreeAt(pos Vector2) bool {
@@ -97,6 +107,9 @@ func (t *TreeMap) TreeAt(pos Vector2) bool {
 }
 
 func (t *TreeMap) SetTreeAt(pos Vector2, tree bool) {
+	if pos.x >= t.width || pos.x < 0 || pos.y >= t.height || pos.y < 0 {
+		return
+	}
 	p := pos.y*t.width + pos.x
 	if tree {
 		t.data[p] = '#'
