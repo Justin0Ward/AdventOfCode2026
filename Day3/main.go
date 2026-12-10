@@ -29,13 +29,18 @@ func main() {
 	fmt.Println(countSquares(trees))
 }
 
+// checks every single potential top right corner and sees if there
+// are any squares formed with it. Even multiple from the same top
+// right corner. Every single position of the same row it checks the
+// size of a side downward to check for squares.
 func countSquares(t TreeMap) int {
 	count := 0
 	tlCornersToCheck := []Vector2{}
 
-	// top left and top right corners of square
+	// top left corners of squares
 	tl := Vector2{0, 0}
 
+	// scan entire string for all potential top right corners of a square
 	for x := 0; x < t.width-1; x++ {
 		for y := 0; y < t.height-1; y++ {
 			tl.x = x
@@ -46,57 +51,46 @@ func countSquares(t TreeMap) int {
 		}
 	}
 
-	for _, c := range tlCornersToCheck {
-		square, howMany := checkIfSquare(t, c)
-		if square {
-			count += howMany
+	for _, corner := range tlCornersToCheck {
+		// top left and top right corners of square
+		tl := corner
+		tr := tl
+
+		trCornersToCheck := []Vector2{}
+
+		if !t.TreeAt(tl) {
+			continue
 		}
-	}
-	return count
-}
 
-func checkIfSquare(t TreeMap, startingTL Vector2) (bool, int) {
-	// top left and top right corners of square
-	tl := startingTL
-	tr := tl
+		// find top right corner tree
+		if tl.x < t.width-1 {
+			for x := tl.x + 1; x < t.width; x++ {
+				tr.x = x
+				if t.TreeAt(tr) {
+					trCornersToCheck = append(trCornersToCheck, tr)
+				}
+			}
+		} else {
+			// row has no top right corner for a square
+			continue
+		}
 
-	trCornersToCheck := []Vector2{}
+		for _, trc := range trCornersToCheck {
+			// bottom left and bottom right corners of square
+			sideLength := trc.x - tl.x
+			bl := tl
+			br := trc
 
-	if !t.TreeAt(tl) {
-		return false, 0
-	}
+			bl.y = tl.y + sideLength
+			br.y = tl.y + sideLength
 
-	// find top right corner tree
-	if tl.x < t.width-1 {
-		for x := tl.x + 1; x < t.width; x++ {
-			tr.x = x
-			if t.TreeAt(tr) {
-				trCornersToCheck = append(trCornersToCheck, tr)
+			if t.TreeAt(bl) && t.TreeAt(br) {
+				count++
 			}
 		}
-	} else {
-		// row has no top right corner for a square
-		return false, 0
 	}
 
-	count := 0
-	for _, trc := range trCornersToCheck {
-		// bottom left and bottom right corners of square
-		sideLength := trc.x - tl.x
-		bl := tl
-		br := trc
-
-		bl.y = tl.y + sideLength
-		br.y = tl.y + sideLength
-
-		if t.TreeAt(bl) && t.TreeAt(br) {
-			count++
-		}
-	}
-
-	// should this be defaulting to true? all the above checks should
-	// guard for non-squares, so should be fine?
-	return true, count
+	return count
 }
 
 func (t *TreeMap) TreeAt(pos Vector2) bool {
