@@ -35,10 +35,9 @@ func main() {
 // size of a side downward to check for squares.
 func countSquares(t TreeMap) int {
 	count := 0
-	tlCornersToCheck := []Vector2{}
-
 	// top left corners of squares
 	corner := Vector2{0, 0}
+	tlCornersToCheck := []Vector2{}
 
 	// scan entire string for all potential top left corners of a square
 	for x := 0; x < t.width-1; x++ {
@@ -50,16 +49,10 @@ func countSquares(t TreeMap) int {
 			}
 		}
 	}
-
 	// check all found potential top left corners
 	for _, tl := range tlCornersToCheck {
 		tr := tl
-
 		trCornersToCheck := []Vector2{}
-
-		if !t.TreeAt(tl) {
-			continue
-		}
 
 		// find top right corner tree
 		if tl.x < t.width-1 {
@@ -70,7 +63,7 @@ func countSquares(t TreeMap) int {
 				}
 			}
 		} else {
-			// row has no top right corner for a square
+			// row has no top right corner to a square
 			continue
 		}
 
