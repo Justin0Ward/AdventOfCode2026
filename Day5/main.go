@@ -11,7 +11,7 @@ type cmd struct {
 	nums []int
 }
 
-type command func(int, []int) int
+type command func(string, []int) string
 
 var (
 	commands = map[string]command{
@@ -26,14 +26,29 @@ var (
 
 func main() {
 	buttons := getInput(os.Args)
+
 	for _, bt := range buttons {
-		c := parseCmd(bt)
-		fmt.Println(c)
+		cm := parseCmd(bt)
+		fmt.Println(commands[cm.key]("0", cm.nums))
 	}
-	k := parseCmd(buttons[0])
-	fmt.Println(commands[k.key](0, k.nums))
+
+	dis := "123"
+	fmt.Println("dis:", dis)
+
+	dis = commands["[bksp]"](dis, []int{})
+	fmt.Println("dis:", dis)
+
+	dis = commands["[bksp]"](dis, []int{})
+	fmt.Println("dis:", dis)
+
+	dis = commands["[bksp]"](dis, []int{})
+	fmt.Println("dis:", dis)
+
+	dis = commands["[bksp]"](dis, []int{})
+	fmt.Println("dis:", dis)
 }
 
+// expects there to only be single digit numbers on the buttons
 func parseCmd(button string) cmd {
 	numbers := []int{}
 	command := []byte{}
@@ -48,12 +63,6 @@ func parseCmd(button string) cmd {
 		}
 	}
 
-	if len(numbers) == 0 {
-		return cmd{string(command), numbers}
-	}
-	if len(numbers) == 1 {
-		return cmd{string(command), numbers}
-	}
 	return cmd{string(command), numbers}
 }
 
