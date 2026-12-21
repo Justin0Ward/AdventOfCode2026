@@ -55,7 +55,7 @@ func cmd_octal(dis string, _ []int) string {
 	for dV > 0 {
 		i--
 		// mask just the last three bits with 0b0111 or 7
-		b := dV & 0b0111
+		b := dV & 0b111
 		buf[i] = byte(b) + '0'
 		// bitshift by 3 (for next three bits, also equivilant to dividtion by 8)
 		dV >>= 3
