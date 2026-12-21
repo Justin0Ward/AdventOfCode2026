@@ -6,29 +6,46 @@ import (
 	"strings"
 )
 
-type instruction struct {
-	startID       string
-	connectionIDs []string
-}
-
 func main() {
 	lines := getInput(os.Args)
-	instructions := []instruction{}
+	instructions := map[string][]string{}
+	pairs := [][]string{}
 
-	for _, v := range lines {
-		instr := parseInstructions(v)
-		instructions = append(instructions, instr)
+	for _, l := range lines {
+		instruct := strings.Split(l, "-")
+		startID := instruct[0]
+		connIDsList := instruct[1]
+		connectionIDs := strings.Split(connIDsList, ",")
+		instructions[startID] = connectionIDs
 	}
 
-	fmt.Println(instructions)
-}
+	for key := range instructions {
+		for _, conn := range instructions[key] {
+			pairs = append(pairs, []string{key, conn})
+		}
+	}
 
-func parseInstructions(s string) instruction {
-	line := strings.Split(s, "-")
-	start := line[0]
-	touching := line[1]
-	touchingSlice := strings.Split(touching, ",")
-	return instruction{start, touchingSlice}
+	allConnections := map[string][]string{}
+	for i := range pairs {
+		allConnections[pairs[i][0]] = append(allConnections[pairs[i][0]], pairs[i][1])
+		allConnections[pairs[i][1]] = append(allConnections[pairs[i][1]], pairs[i][0])
+	}
+
+	highest := 0
+	var highestKey string
+	for k := range allConnections {
+		current := len(allConnections[k])
+		if current > highest {
+			highest = current
+			highestKey = k
+		}
+	}
+
+	for k := range allConnections {
+		fmt.Println(k, allConnections[k])
+	}
+
+	fmt.Println("most connections: ", highestKey)
 }
 
 func getInput(args []string) []string {
