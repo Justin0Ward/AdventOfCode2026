@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -22,30 +23,39 @@ var (
 		"[oct]":  cmd_octal,
 		"[bksp]": cmd_backspace,
 	}
+	uniqueNums = map[string]int{}
 )
 
 func main() {
 	buttons := getInput(os.Args)
+	cmds := []cmd{}
 
 	for _, bt := range buttons {
 		cm := parseCmd(bt)
-		fmt.Println(commands[cm.key]("0", cm.nums))
+		cmds = append(cmds, cm)
+		fmt.Println("0 ->", bt, "->", commands[cm.key]("0", cm.nums))
 	}
 
-	dis := "123"
-	fmt.Println("dis:", dis)
+	for i := range cmds {
+		for j := range cmds {
+			for k := range cmds {
+				dis := "0"
+				dis = commands[cmds[i].key](dis, cmds[i].nums)
+				dis = commands[cmds[j].key](dis, cmds[j].nums)
+				dis = commands[cmds[k].key](dis, cmds[k].nums)
+				uniqueNums[dis]++
+			}
+		}
+	}
 
-	dis = commands["[bksp]"](dis, []int{})
-	fmt.Println("dis:", dis)
+	sum := 0
+	for k := range uniqueNums {
+		kVal, _ := strconv.Atoi(k)
+		sum += kVal
+	}
 
-	dis = commands["[bksp]"](dis, []int{})
-	fmt.Println("dis:", dis)
-
-	dis = commands["[bksp]"](dis, []int{})
-	fmt.Println("dis:", dis)
-
-	dis = commands["[bksp]"](dis, []int{})
-	fmt.Println("dis:", dis)
+	fmt.Println(uniqueNums)
+	fmt.Println(sum)
 }
 
 // expects there to only be single digit numbers on the buttons
