@@ -36,13 +36,27 @@ func main() {
 		fmt.Println("0 ->", bt, "->", commands[cm.key]("0", cm.nums))
 	}
 
+	buttonsPressed := 0
 	for i := range cmds {
 		for j := range cmds {
 			for k := range cmds {
 				dis := "0"
+
 				dis = commands[cmds[i].key](dis, cmds[i].nums)
+				buttonsPressed++
+				if dis == "0" {
+					continue
+				}
+
 				dis = commands[cmds[j].key](dis, cmds[j].nums)
+				buttonsPressed++
+				if dis == "0" {
+					continue
+				}
+
 				dis = commands[cmds[k].key](dis, cmds[k].nums)
+				buttonsPressed++
+
 				uniqueNums[dis]++
 			}
 		}
@@ -55,7 +69,9 @@ func main() {
 	}
 
 	fmt.Println(uniqueNums)
-	fmt.Println(sum)
+	fmt.Println("sum:", sum)
+	// without the continues in the loop, before is 2187 presses, after the continues in the loop its 1179, same answer
+	fmt.Println("button presses: ", buttonsPressed)
 }
 
 // expects there to only be single digit numbers on the buttons
