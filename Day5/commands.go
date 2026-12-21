@@ -48,7 +48,7 @@ func cmd_octal(dis string, _ []int) string {
 	// n can't be negative with this but shifting (so we just throw away the negative if it is)
 	dV := uint(disValue)
 
-	// 22 because that is that max 3bit octal in an int64
+	// 22 because that is that maximum 3bit octal in an int64
 	var buf [22]byte
 
 	i := len(buf)
@@ -64,6 +64,7 @@ func cmd_octal(dis string, _ []int) string {
 	return string(buf[i:])
 
 	// all that above, or just do this:
+	// disValue, _ := strconv.Atoi(dis)
 	// return strconv.FormatInt(int64(disValue), 8)
 }
 
